@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LB204">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0F1E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Label Flight 204</title>
+<style>
+:root {
+  --bg: #F3EFE6; --card: #FFFDF8; --ink: #14213D; --mute: #646A78; --line: #DED7C6; --soft: #F7F2E6;
+  --accent: #E0502A; --accent-ink: #FFFFFF; --ok: #17897C; --part: #E3A21A;
+  --hl: #FFE27A; --hl-ink: #14213D; --hit: #A8DBFF;
+  --shadow: 0 1px 0 rgba(20,33,61,.04), 0 14px 34px -14px rgba(20,33,61,.22);
+  --toph: 120px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A0F1E; --card: #111A2F; --ink: #E9EDF6; --mute: #8E97AC; --line: #27324C; --soft: #16213A;
+    --accent: #FF7A4D; --accent-ink: #0A0F1E; --ok: #2EC4B6; --part: #F4B942;
+    --hl: #6B5712; --hl-ink: #FFF6CC; --hit: #1D5A87;
+    --shadow: 0 14px 34px -14px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A0F1E; --card: #111A2F; --ink: #E9EDF6; --mute: #8E97AC; --line: #27324C; --soft: #16213A;
+  --accent: #FF7A4D; --accent-ink: #0A0F1E; --ok: #2EC4B6; --part: #F4B942;
+  --hl: #6B5712; --hl-ink: #FFF6CC; --hit: #1D5A87;
+  --shadow: 0 14px 34px -14px rgba(0,0,0,.7);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+a { color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+kbd { font: 650 11px system-ui, -apple-system, "Segoe UI", sans-serif; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; margin-right: 6px; color: var(--mute); background: var(--card); }
+@media (hover: none) { kbd, .keys-only { display: none; } }
+body.locked .top, body.locked .layout { display: none; }
+
+/* lock screen */
+.lock { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.lock[hidden] { display: none; }
+.lockp { max-width: 420px; width: 100%; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px 22px; box-shadow: var(--shadow); }
+.lockp .ico { font-size: 46px; line-height: 1.1; }
+.lockp h1 { margin: 6px 0 2px; font: 800 20px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; }
+.lockp p { color: var(--mute); margin: 8px 0; font-size: 15px; }
+.lockp form { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.lockp input { font: inherit; font-size: 18px; text-align: center; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--soft); color: var(--ink); }
+.lockmsg { min-height: 1.5em; font-weight: 600; }
+.lockmsg.err { color: var(--accent); }
+.hint { text-align: left; background: var(--soft); border: 1px dashed var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 16px; font-size: 14px; }
+.hint ol { margin: 6px 0 0; padding-left: 20px; }
+.hint li { margin: 3px 0; }
+.hint[hidden] { display: none; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+.top-in { max-width: 1400px; margin: 0 auto; padding: 10px 16px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 8px 20px; align-items: center; }
+.flight { display: flex; flex-direction: column; line-height: 1.2; }
+.flight b { font: 700 15px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .1em; }
+.flight small { color: var(--mute); font-size: 12px; }
+.flight small.ready { color: var(--ok); font-weight: 650; }
+.stats { display: flex; gap: 22px; justify-content: center; }
+.stat { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.stat b { font: 700 21px ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+.stat small { font-size: 10.5px; color: var(--mute); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+.stat.hot b { color: var(--accent); }
+.tools { display: flex; gap: 8px; }
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 7px 12px; cursor: pointer; font-size: 14px; white-space: nowrap; }
+.btn:hover { border-color: var(--mute); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.route { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+.track { position: relative; flex: 1; height: 24px; margin: 0 11px; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--line); }
+.fill { position: absolute; left: 0; top: calc(50% - 1px); height: 2px; background: var(--accent); width: 0; transition: width .5s ease; }
+.tick { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--card); border: 2px solid var(--line); }
+.tick.on { border-color: var(--accent); background: var(--accent); }
+.plane { position: absolute; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; color: var(--accent); transition: left .5s ease; }
+.plane svg { width: 100%; height: 100%; transform: rotate(90deg); display: block; }
+.rank { font-size: 13px; white-space: nowrap; color: var(--mute); }
+.rank b { color: var(--ink); }
+
+/* layout */
+.layout { max-width: 1400px; margin: 0 auto; padding: 22px 16px 48px; display: grid; grid-template-columns: minmax(0, 780px); justify-content: center; gap: 20px; align-items: start; }
+body.reading .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.banner { background: var(--soft); border: 1px dashed var(--line); border-radius: 14px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+.banner[hidden] { display: none; }
+
+/* boarding pass card */
+.pass { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; overflow: clip; }
+.pass.enter { animation: enter .22s ease-out; }
+@keyframes enter { from { opacity: .35; transform: translateX(16px); } }
+.pass-main { padding: 18px 22px 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--mute); padding-right: 120px; }
+.seat { font: 700 13px ui-monospace, "SF Mono", Menlo, monospace; color: var(--accent); letter-spacing: .06em; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; font-size: 12px; color: var(--ink); background: var(--soft); }
+.who { font-size: 27px; line-height: 1.15; margin: 10px 0 3px; letter-spacing: -.01em; font-weight: 750; }
+.ident { color: var(--mute); font-size: 14px; margin: 0 0 6px; }
+.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .11em; color: var(--mute); margin: 16px 0 5px; font-weight: 650; }
+.claim { font-size: 19px; line-height: 1.45; margin: 0; font-weight: 520; }
+blockquote { margin: 0; padding: 10px 14px; background: var(--soft); border-left: 3px solid var(--accent); border-radius: 6px; white-space: pre-wrap; font-size: 15px; }
+.src { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 16px; font-size: 14px; }
+.domain { color: var(--mute); word-break: break-all; flex: 1 1 160px; }
+.src .btn.read { background: var(--soft); font-weight: 650; padding: 9px 14px; }
+.src .btn.read.seen { border-color: var(--ok); color: var(--ok); }
+.src a { font-size: 13px; }
+.stamp { position: absolute; right: 18px; top: 16px; transform: rotate(-11deg); border: 3px solid var(--ok); color: var(--ok); font: 800 15px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .16em; padding: 3px 10px; border-radius: 8px; opacity: 0; pointer-events: none; }
+.pass.cleared .stamp { opacity: .9; }
+.pass.just .stamp { animation: stamp .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes stamp { 0% { opacity: 0; transform: rotate(-11deg) scale(2.3); } 100% { opacity: .9; transform: rotate(-11deg) scale(1); } }
+.float { position: absolute; right: 30px; top: 54px; font: 800 17px ui-monospace, "SF Mono", Menlo, monospace; color: var(--accent); animation: float 1s ease-out forwards; pointer-events: none; white-space: nowrap; z-index: 6; }
+@keyframes float { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-38px); } }
+
+.perf { position: relative; border-top: 2px dashed var(--line); margin: 0 18px; }
+.perf::before, .perf::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+.perf::before { left: -30px; }
+.perf::after { right: -30px; }
+
+.stub { padding: 18px 22px 18px; display: grid; gap: 14px; background: var(--card); }
+.q { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 8px 14px; }
+.q-t { font-weight: 680; font-size: 15px; line-height: 1.3; }
+.q-t small { display: block; font-weight: 400; color: var(--mute); font-size: 12.5px; margin-top: 2px; }
+.opts { display: flex; gap: 8px; }
+.opt { flex: 1 1 0; min-width: 0; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-size: 15px; font-weight: 650; transition: transform .08s; }
+.opt:hover { border-color: var(--mute); }
+.opt:active { transform: scale(.96); }
+.opt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.opt[aria-pressed="true"] kbd { background: transparent; color: inherit; border-color: currentColor; }
+
+.navrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 22px 14px; border-top: 1px solid var(--line); background: var(--soft); }
+.navrow .grow { flex: 1; }
+.navrow label { font-size: 13px; color: var(--mute); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.pos { font: 600 13px ui-monospace, "SF Mono", Menlo, monospace; color: var(--mute); }
+.help { color: var(--mute); font-size: 13px; margin: 14px 4px 0; }
+
+/* saved page drawer */
+.drawer { display: none; }
+body.reading .drawer { display: flex; flex-direction: column; position: sticky; top: calc(var(--toph) + 16px); height: calc(100vh - var(--toph) - 40px); background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+.d-head { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.d-head b { font-size: 14px; flex: 1 1 200px; }
+.d-head input { font: inherit; font-size: 16px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 170px; }
+.d-note { width: 100%; font-size: 12.5px; color: var(--mute); }
+.hitcount { font: 600 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--mute); min-width: 44px; }
+.d-body { position: relative; flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 14px 18px 40px; }
+.pagetext { margin: 0; white-space: pre-wrap; word-break: break-word; font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.d-back { display: none; }
+mark { color: inherit; border-radius: 3px; }
+mark.qhl { background: var(--hl); color: var(--hl-ink); box-shadow: 0 0 0 2px var(--hl); }
+mark.hit { background: var(--hit); }
+mark.hit.cur { outline: 2px solid var(--accent); }
+
+@media (max-width: 999px) {
+  body.reading .layout { grid-template-columns: minmax(0, 780px); }
+  body.reading .drawer { position: fixed; inset: 0; height: auto; border-radius: 0; z-index: 40; border: 0; padding-top: env(safe-area-inset-top); }
+  body.reading .d-back { display: block; margin: 0; border-radius: 0; border: 0; border-top: 1px solid var(--line); padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); font-size: 16px; font-weight: 700; background: var(--ink); color: var(--bg); }
+}
+@media (max-width: 720px) {
+  .top { position: static; }
+  .top-in { grid-template-columns: 1fr auto; padding: 8px 16px 10px; }
+  .stats { grid-column: 1 / -1; order: 3; justify-content: space-between; gap: 10px; }
+  .route { order: 4; flex-wrap: wrap; gap: 4px 12px; }
+  .rank { width: 100%; white-space: normal; }
+  .btn .lbltxt { display: none; }
+  .layout { padding: 14px 12px 32px; }
+  .who { font-size: 23px; }
+  .claim { font-size: 17.5px; }
+  .meta { padding-right: 100px; }
+  .pass-main { padding: 16px 16px 16px; }
+  .perf { margin: 0 12px; }
+  .perf::before { left: -24px; } .perf::after { right: -24px; }
+  /* answers stay under the thumb */
+  .stub { position: sticky; bottom: 0; z-index: 5; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); box-shadow: 0 -10px 22px -14px rgba(0,0,0,.35); }
+  .q { grid-template-columns: 78px 1fr; gap: 8px; }
+  .q-t { font-size: 13px; line-height: 1.2; }
+  .q-t small { display: none; }
+  .opt { padding: 12px 4px; font-size: 15px; border-radius: 11px; }
+  .navrow { padding: 12px 12px 14px; }
+  .navrow .btn { padding: 10px 14px; font-size: 15px; }
+}
+
+/* overlays */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(5, 8, 18, .55); display: flex; align-items: flex-start; justify-content: center; padding: calc(28px + env(safe-area-inset-top)) 12px 28px; overflow: auto; }
+.overlay[hidden] { display: none; }
+.panel { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; max-width: 920px; width: 100%; padding: 20px 20px 22px; box-shadow: var(--shadow); }
+.panel h2 { margin: 0; font-size: 22px; }
+.panel h3 { margin: 22px 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+.panel-head { display: flex; align-items: center; gap: 12px; }
+.panel-head h2 { flex: 1; }
+.fuselage { overflow-x: auto; padding: 16px 18px 16px 34px; border: 1px solid var(--line); border-radius: 80px 26px 26px 80px; background: var(--soft); }
+.seats { display: grid; grid-template-rows: repeat(3, 22px) 16px repeat(3, 22px); grid-auto-flow: column; grid-auto-columns: 22px; gap: 4px; width: max-content; }
+.seatb { width: 22px; height: 22px; border-radius: 6px 6px 3px 3px; border: 1.5px solid var(--line); background: var(--card); padding: 0; cursor: pointer; }
+.seatb.part { border-color: var(--part); background: linear-gradient(to top, var(--part) 50%, var(--card) 50%); }
+.seatb.done { background: var(--ok); border-color: var(--ok); }
+.seatb.cur { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+.aisle { font: 600 9px ui-monospace, "SF Mono", Menlo, monospace; color: var(--mute); display: flex; align-items: center; justify-content: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--mute); margin-top: 10px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px 4px 2px 2px; border: 1.5px solid var(--line); background: var(--card); vertical-align: -1px; margin-right: 5px; }
+.legend i.done { background: var(--ok); border-color: var(--ok); }
+.legend i.part { border-color: var(--part); background: linear-gradient(to top, var(--part) 50%, var(--card) 50%); }
+.legend i.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+.chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.chap { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); text-align: left; cursor: pointer; }
+.chap b { display: block; font-size: 14px; }
+.chap span { font: 600 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--mute); }
+.bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin-top: 7px; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; background: var(--ok); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.badge { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+.badge .ico { font-size: 22px; line-height: 1; }
+.badge b { display: block; font-size: 13.5px; line-height: 1.25; }
+.badge small { color: var(--mute); font-size: 12px; line-height: 1.25; display: block; }
+.badge.locked { opacity: .42; filter: grayscale(1); }
+.row-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.row-actions small { color: var(--mute); font-size: 12.5px; }
+.brief { max-width: 600px; }
+.brief ol { padding-left: 20px; margin: 12px 0; }
+.brief li { margin: 6px 0; }
+.brief p { margin: 10px 0; }
+.big { font-size: 16px; padding: 12px 18px; }
+.land { max-width: 520px; text-align: center; }
+.land .ico { font-size: 54px; line-height: 1.1; }
+.land .stats { margin: 16px 0 20px; }
+
+/* toasts + confetti */
+.toasts { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 60; align-items: center; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
+.toast { background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow); animation: tin .25s ease-out; text-align: center; }
+@keyframes tin { from { opacity: 0; transform: translateY(-10px); } }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
+.confetti i { position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px; animation: fall 1.5s ease-in forwards; }
+@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="locked">
+<div class="lock" id="lock">
+  <div class="lockp">
+    <div class="ico">🎟️</div>
+    <h1>FLIGHT LB204</h1>
+    <p id="lockLead">Enter the passcode to board.</p>
+    <form id="lockForm">
+      <input id="pass" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="passcode" aria-label="Passcode">
+      <button class="btn primary big" type="submit" id="lockBtn">Board</button>
+    </form>
+    <p class="lockmsg" id="lockMsg" aria-live="polite"></p>
+    <div class="hint" id="installHint" hidden>
+      <b>Before you fly, install it:</b>
+      <ol>
+        <li>Tap the Share button in Safari</li>
+        <li>Choose <b>Add to Home Screen</b></li>
+        <li>Open <b>LB204</b> from your Home Screen and enter the passcode there</li>
+      </ol>
+      Only the Home Screen app works offline, and it keeps its own answers, so do all the labelling there.
+    </div>
+  </div>
+</div>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <div class="flight"><b>FLIGHT LB204</b><small id="flightSub">checking offline mode…</small></div>
+    <div class="stats">
+      <div class="stat"><b id="xp">0</b><small>XP</small></div>
+      <div class="stat" id="streakStat"><b id="streak">0</b><small>streak</small></div>
+      <div class="stat"><b id="done">0</b><small id="doneOf">cleared</small></div>
+      <div class="stat"><b id="seen">0</b><small>pages read</small></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="mapBtn" title="Seat map, legs and badges (M)">💺<span class="lbltxt"> Seat map</span></button>
+      <button class="btn" id="themeBtn" title="Day / night cabin" aria-label="Switch day or night colours">◐</button>
+      <button class="btn primary" id="exportBtn" title="Share or download the marks file">⬆<span class="lbltxt"> Send marks</span></button>
+    </div>
+    <div class="route">
+      <div class="track" id="track" aria-hidden="true">
+        <div class="fill" id="fill"></div>
+        <div class="plane" id="plane"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+      </div>
+      <div class="rank" aria-live="polite"><b id="rankName">At the gate</b> · <span id="rankNext"></span></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <main>
+    <div class="banner" id="installBanner" hidden>📲 For offline use, add this to your Home Screen (Share → Add to Home Screen) and label from there. Answers made here in Safari stay in Safari.</div>
+    <article class="pass" id="card" aria-live="polite">
+      <div class="pass-main">
+        <div class="meta">
+          <span class="seat" id="seat"></span>
+          <span class="mono" id="eid"></span>
+          <span class="chip" id="kind"></span>
+          <span class="chip" id="grp"></span>
+          <span id="pub"></span>
+        </div>
+        <h2 class="who" id="who"></h2>
+        <p class="ident" id="ident"></p>
+        <div class="lbl">Claim</div>
+        <p class="claim" id="claim"></p>
+        <div class="lbl">Quote from the page</div>
+        <blockquote id="quote"></blockquote>
+        <div class="src">
+          <span class="domain" id="host"></span>
+          <button class="btn read" id="openPage"><kbd>O</kbd><span class="t">Open saved page</span></button>
+          <a id="live" target="_blank" rel="noopener noreferrer"><kbd>L</kbd>Live URL (needs internet)</a>
+        </div>
+        <div class="stamp" aria-hidden="true">CLEARED</div>
+      </div>
+      <div class="perf" aria-hidden="true"></div>
+      <div class="stub">
+        <div class="q" role="group" aria-label="Right artist">
+          <div class="q-t">Right artist?<small id="q1hint"></small></div>
+          <div class="opts">
+            <button class="opt" data-m="artist" data-v="yes"><kbd>1</kbd>Yes</button>
+            <button class="opt" data-m="artist" data-v="no"><kbd>2</kbd>No</button>
+            <button class="opt" data-m="artist" data-v="cannot tell"><kbd>3</kbd>Can't tell</button>
+          </div>
+        </div>
+        <div class="q" role="group" aria-label="True to the page">
+          <div class="q-t">True to the page?<small>Does the page back the claim?</small></div>
+          <div class="opts">
+            <button class="opt" data-m="true" data-v="yes"><kbd>4</kbd>Yes</button>
+            <button class="opt" data-m="true" data-v="no"><kbd>5</kbd>No</button>
+          </div>
+        </div>
+        <div class="q" role="group" aria-label="Useful to a manager this week">
+          <div class="q-t">Useful this week?<small>To a manager, this week</small></div>
+          <div class="opts">
+            <button class="opt" data-m="useful" data-v="yes"><kbd>6</kbd>Yes</button>
+            <button class="opt" data-m="useful" data-v="no"><kbd>7</kbd>No</button>
+          </div>
+        </div>
+      </div>
+      <div class="navrow">
+        <button class="btn" id="prev"><kbd>←</kbd>Back</button>
+        <button class="btn" id="next"><kbd>→</kbd>Next</button>
+        <button class="btn" id="todo"><kbd>U</kbd>Next unmarked</button>
+        <span class="grow"></span>
+        <label><input type="checkbox" id="auto"> Auto-next</label>
+        <span class="pos" id="pos"></span>
+      </div>
+    </article>
+    <p class="help"><span class="keys-only">Keys: <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>right artist · <kbd>4</kbd><kbd>5</kbd>true to page · <kbd>6</kbd><kbd>7</kbd>useful · <kbd>→</kbd>next · <kbd>←</kbd>back · <kbd>U</kbd>next unmarked · <kbd>O</kbd>saved page · <kbd>M</kbd>seat map. </span>XP never depends on what you answer or how fast you go. <span id="saved"></span></p>
+  </main>
+
+  <aside class="drawer" id="drawer" aria-label="Saved page">
+    <div class="d-head">
+      <b id="dTitle">Saved page</b>
+      <input type="search" id="find" placeholder="Find in page" aria-label="Find in page" autocomplete="off">
+      <span class="hitcount" id="hitCount"></span>
+      <button class="btn" id="dClose"><kbd>Esc</kbd>Close</button>
+      <div class="d-note" id="qnote"></div>
+    </div>
+    <div class="d-body" id="dBody"><pre class="pagetext" id="pageText"></pre></div>
+    <button class="btn d-back" id="dBack">← Back to the questions</button>
+  </aside>
+</div>
+
+<div class="overlay" id="mapOv" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div class="panel-head"><h2 id="mapTitle">Seat map</h2><button class="btn" id="mapClose"><kbd>Esc</kbd>Close</button></div>
+    <p style="color:var(--mute);font-size:14px;margin:6px 0 12px">One seat per news item, nose on the left. Tap a seat to jump to it.</p>
+    <div class="fuselage"><div class="seats" id="seats"></div></div>
+    <div class="legend"><span><i></i>Not marked</span><span><i class="part"></i>Partly marked</span><span><i class="done"></i>Cleared</span><span><i class="cur"></i>You are here</span></div>
+    <h3>Legs (tap to fly the next unmarked one)</h3>
+    <div class="chapters" id="chapters"></div>
+    <h3>Badges</h3>
+    <div class="badges" id="badges"></div>
+    <h3>Marks file</h3>
+    <div class="row-actions">
+      <button class="btn primary" id="exportBtn2">⬆ Send marks file</button>
+      <button class="btn" id="copyBtn">Copy marks as text</button>
+      <button class="btn" id="importBtn">Restore from a marks file</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="row-actions"><small>Answers save on this phone as you go. "Send marks file" opens the share menu (WhatsApp, Mail, Save to Files). If that fails, "Copy marks as text" and paste it into a message.</small></p>
+  </div>
+</div>
+
+<div class="overlay" id="briefOv" hidden>
+  <div class="panel brief" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+    <h2 id="briefTitle">Pre-flight briefing</h2>
+    <p><b id="briefN">204</b> news items, three checks each. Clear them all to land.</p>
+    <ol>
+      <li><b>Right artist?</b> For scope items (market or scene) it means: is this news about that scope. Yes / No / Can't tell.</li>
+      <li><b>True to the page?</b> Does the saved page actually say what the claim says.</li>
+      <li><b>Useful to a manager this week?</b></li>
+    </ol>
+    <p>When in doubt, open the saved page. The quote is highlighted for you, and each page you read earns <b>+5 XP</b>. Last round went about 7 seconds per item, slower is fine.</p>
+    <p>XP comes only from clearing items and reading pages, never from which answer you pick or your speed.</p>
+    <p>Answers save as you go. When you land, tap <b>Send marks</b> and send <span class="mono" id="briefFile">the marks file</span> back.</p>
+    <div class="row-actions"><button class="btn primary big" id="briefGo">Board the flight</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="landOv" hidden>
+  <div class="panel land" role="dialog" aria-modal="true" aria-labelledby="landTitle">
+    <div class="ico">🛬</div>
+    <h2 id="landTitle">Landed</h2>
+    <p id="landSub"></p>
+    <div class="stats">
+      <div class="stat"><b id="lXp">0</b><small>XP</small></div>
+      <div class="stat"><b id="lBest">0</b><small>best streak</small></div>
+      <div class="stat"><b id="lSeen">0</b><small>pages read</small></div>
+    </div>
+    <div class="row-actions" style="justify-content:center">
+      <button class="btn primary big" id="exportBtn3">⬆ Send marks file</button>
+      <button class="btn big" id="landClose">Back to the cabin</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const PASS_KEY = "lb204-pass";
+const isStandalone = () => window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const isTouch = matchMedia("(hover: none)").matches;
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* optional */ }
+
+async function decryptData(pass) {
+  const res = await fetch("data.bin", { cache: "no-cache" }).catch(() => fetch("data.bin"));
+  if (!res.ok) throw new Error("fetch");
+  const buf = await res.arrayBuffer();
+  const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+async function boot() {
+  if (isTouch && !isStandalone()) $("installHint").hidden = false;
+  let saved = null;
+  try { saved = localStorage.getItem(PASS_KEY); } catch (e) { /* no storage */ }
+  if (saved) {
+    $("lockMsg").textContent = "Unlocking…";
+    try { main(await decryptData(saved)); return; } catch (e) { $("lockMsg").textContent = ""; }
+  }
+  $("lockForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pass = $("pass").value.trim().toLowerCase();
+    if (!pass) return;
+    $("lockBtn").disabled = true;
+    $("lockMsg").className = "lockmsg";
+    $("lockMsg").textContent = "Checking…";
+    try {
+      const data = await decryptData(pass);
+      try { localStorage.setItem(PASS_KEY, pass); } catch (err) { /* will ask again next time */ }
+      main(data);
+    } catch (err) {
+      $("lockMsg").className = "lockmsg err";
+      $("lockMsg").textContent = err && err.message === "fetch" ? "Could not load the data. Open it once with a connection." : "Wrong passcode, try again.";
+      $("lockBtn").disabled = false;
+    }
+  });
+  $("pass").focus();
+}
+
+function main(DATA) {
+const ITEMS = DATA.items, PAGES = DATA.pages, STORE = DATA.store, SHEET = DATA.sheet, FILE = DATA.file;
+const N = ITEMS.length;
+const GAME = STORE + "-flight";
+const complete = (m) => !!(m && m.artist && m.true && m.useful);
+const seatOf = (i) => `${Math.floor(i / 6) + 1}${"ABCDEF"[i % 6]}`;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const narrow = () => matchMedia("(max-width: 999px)").matches;
+
+$("lock").hidden = true;
+document.body.classList.remove("locked");
+if (isTouch && !isStandalone()) $("installBanner").hidden = false;
+
+// Same storage slot and shape as label.html.
+let state = { pos: 0, marks: {} };
+try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.marks) state = s; } catch (e) { /* no storage */ }
+let game = { opened: [], streak: 0, best: 0, auto: true, badges: null, theme: null, briefed: false };
+try { const g = JSON.parse(localStorage.getItem(GAME) || "null"); if (g) game = { ...game, ...g }; } catch (e) { /* no storage */ }
+const opened = new Set(game.opened);
+
+function save() {
+  let ok = true;
+  try {
+    localStorage.setItem(STORE, JSON.stringify(state));
+    game.opened = [...opened];
+    localStorage.setItem(GAME, JSON.stringify(game));
+  } catch (e) { ok = false; }
+  $("saved").textContent = ok ? "Saved on this device." : "This browser will not keep the marks: send them before closing.";
+}
+
+// ---------- item info ----------
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const INFO = ITEMS.map((it) => {
+  const m = /^Scope (\w+):(.+?) \(([^)]+)\)$/.exec(it.artist || "");
+  const page = PAGES[it.id];
+  const pub = page ? /^Published:\s*(.+)$/m.exec(page) : null;
+  let host = it.url || "";
+  try { host = new URL(it.url).hostname.replace(/^www\./, ""); } catch (e) { /* keep raw */ }
+  const base = { pub: pub ? pub[1].trim() : "", host };
+  return m ? { ...base, scope: true, kind: m[1], value: m[2], group: m[3] } : { ...base, scope: false, group: "artists" };
+});
+const GROUPS = [...new Set(INFO.map((x) => x.group))];
+function fmtDate(s) {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + "T12:00:00Z") : null;
+  if (!d || isNaN(d)) return s;
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+// ---------- game ----------
+const RANKS = [[0, "At the gate"], [.05, "Boarding"], [.12, "Taxiing"], [.25, "Wheels up"], [.37, "Climbing"], [.5, "Cruising altitude"],
+  [.64, "Seatbelt sign off"], [.76, "Snack trolley"], [.88, "Starting descent"], [.955, "Final approach"], [1, "Landed"]]
+  .map(([f, name]) => ({ at: Math.round(f * N), name }));
+const rankOf = (d) => RANKS.reduce((r, x) => (d >= x.at ? x : r), RANKS[0]);
+const countDone = () => ITEMS.reduce((n, it) => n + (complete(state.marks[it.id]) ? 1 : 0), 0);
+const xpOf = (done) => done * 10 + opened.size * 5;
+function groupStats() {
+  return GROUPS.map((g) => {
+    let t = 0, d = 0;
+    ITEMS.forEach((it, i) => { if (INFO[i].group === g) { t++; if (complete(state.marks[it.id])) d++; } });
+    return { g, t, d };
+  });
+}
+function badgeList() {
+  const done = countDone();
+  return [
+    { id: "first", ico: "🎟️", name: "Checked in", desc: "First item cleared", ok: done >= 1 },
+    { id: "ten", ico: "🧳", name: "Bags dropped", desc: "10 items cleared", ok: done >= 10 },
+    { id: "sleuth", ico: "🔍", name: "Source sleuth", desc: "10 saved pages read", ok: opened.size >= 10 },
+    { id: "reader", ico: "📰", name: "Deep reader", desc: "50 saved pages read", ok: opened.size >= 50 },
+    { id: "streak", ico: "🔥", name: "Hot streak", desc: "15 in a row, no skips", ok: game.best >= 15 },
+    { id: "locked", ico: "🎯", name: "Locked in", desc: "40 in a row, no skips", ok: game.best >= 40 },
+    { id: "half", ico: "☁️", name: "Above the clouds", desc: "Half the flight cleared", ok: done >= Math.ceil(N / 2) },
+    ...groupStats().map((p) => ({ id: "g:" + p.g, ico: "🗂️", name: `${cap(p.g)} leg done`, desc: `All ${p.t} ${p.g} items`, ok: p.t > 0 && p.d === p.t })),
+    { id: "landed", ico: "🛬", name: "Landed", desc: `All ${N} items cleared`, ok: N > 0 && done === N },
+  ];
+}
+function checkBadges(silent) {
+  const have = new Set(game.badges || []);
+  for (const b of badgeList()) {
+    if (b.ok && !have.has(b.id)) { have.add(b.id); if (!silent) toast(`${b.ico} Badge unlocked: ${b.name}`); }
+  }
+  game.badges = [...have];
+}
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  $("toasts").append(t);
+  while ($("toasts").children.length > 3) $("toasts").firstChild.remove();
+  setTimeout(() => t.remove(), 2800);
+}
+function floatText(txt) {
+  const f = document.createElement("div");
+  f.className = "float"; f.textContent = txt;
+  $("card").append(f);
+  setTimeout(() => f.remove(), 1000);
+}
+function confetti() {
+  if (reduceMotion) return;
+  const c = document.createElement("div");
+  c.className = "confetti";
+  const cols = ["var(--accent)", "var(--ok)", "var(--part)", "var(--ink)"];
+  for (let k = 0; k < 40; k++) {
+    const i = document.createElement("i");
+    i.style.left = Math.random() * 100 + "vw";
+    i.style.background = cols[k % cols.length];
+    i.style.setProperty("--dx", (Math.random() * 180 - 90) + "px");
+    i.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+    i.style.animationDelay = Math.random() * 0.3 + "s";
+    i.style.animationDuration = 1.1 + Math.random() * 0.9 + "s";
+    c.append(i);
+  }
+  document.body.append(c);
+  setTimeout(() => c.remove(), 2600);
+}
+
+// ---------- rendering ----------
+function buildTicks() {
+  const tr = $("track");
+  RANKS.slice(1).forEach((r) => {
+    const t = document.createElement("span");
+    t.className = "tick"; t.title = `${r.name} at ${r.at}`;
+    t.style.left = (N ? (r.at / N) * 100 : 0) + "%";
+    t.dataset.at = r.at;
+    tr.insertBefore(t, $("plane"));
+  });
+}
+function updateStats() {
+  const done = countDone();
+  $("xp").textContent = xpOf(done);
+  $("done").textContent = done;
+  $("doneOf").textContent = `/ ${N} cleared`;
+  $("seen").textContent = opened.size;
+  $("streak").textContent = game.streak;
+  $("streakStat").classList.toggle("hot", game.streak >= 5);
+  const f = N ? done / N : 0;
+  $("fill").style.width = f * 100 + "%";
+  $("plane").style.left = f * 100 + "%";
+  document.querySelectorAll(".tick").forEach((t) => t.classList.toggle("on", done >= +t.dataset.at));
+  const r = rankOf(done), nx = RANKS.find((x) => x.at > done);
+  $("rankName").textContent = r.name;
+  $("rankNext").textContent = nx ? `${nx.name} in ${nx.at - done}` : "all items cleared";
+}
+
+function show(anim) {
+  if (!N) { $("card").textContent = "No items."; return; }
+  state.pos = Math.max(0, Math.min(N - 1, state.pos | 0));
+  const i = state.pos, it = ITEMS[i], inf = INFO[i], m = state.marks[it.id] || {};
+  $("seat").textContent = "SEAT " + seatOf(i);
+  $("eid").textContent = it.id;
+  $("kind").textContent = inf.scope ? "Scope task" : "Artist";
+  $("grp").textContent = inf.group;
+  $("pub").textContent = !inf.pub || /undated/i.test(inf.pub) ? "No publish date" : "Published " + fmtDate(inf.pub);
+  $("who").textContent = inf.scope ? `${cap(inf.kind)} · ${inf.value}` : it.artist;
+  $("ident").textContent = it.identity || "";
+  $("q1hint").textContent = inf.scope ? `Here: is it about ${inf.kind} ${inf.value}?` : "Check against the profile line above";
+  $("claim").textContent = it.claim;
+  $("quote").textContent = it.quote;
+  $("host").textContent = inf.host;
+  $("host").title = it.url;
+  const hasPage = !!PAGES[it.id];
+  const ob = $("openPage");
+  ob.disabled = !hasPage;
+  ob.classList.toggle("seen", opened.has(it.id));
+  ob.querySelector(".t").textContent = !hasPage ? "No saved page" : opened.has(it.id) ? "Saved page read ✓" : "Open saved page +5";
+  $("live").href = it.url;
+  document.querySelectorAll("button[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(m[b.dataset.m] === b.dataset.v)));
+  const card = $("card");
+  card.classList.toggle("cleared", complete(m));
+  if (anim) {
+    if (narrow()) window.scrollTo(0, 0);
+    if (!reduceMotion) { card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter"); }
+  }
+  $("pos").textContent = `${i + 1} / ${N}`;
+  updateStats();
+  if (drawerOpen) {
+    if (anim && narrow()) setDrawer(false);
+    else if (drawerFor !== it.id) renderPage("quote");
+  }
+}
+
+// ---------- marking + navigation ----------
+let pending = 0;
+const cancelAuto = () => { clearTimeout(pending); pending = 0; };
+function scheduleNext() { cancelAuto(); pending = setTimeout(() => { pending = 0; nextTodo(); }, 700); }
+
+function mark(k, v) {
+  const id = ITEMS[state.pos].id;
+  const was = complete(state.marks[id]);
+  const doneBefore = countDone();
+  state.marks[id] = { ...(state.marks[id] || {}), [k]: v, at: new Date().toISOString() };
+  const now = complete(state.marks[id]);
+  if (!was && now) {
+    game.streak++;
+    if (game.streak > game.best) game.best = game.streak;
+  }
+  checkBadges(false);
+  save(); show();
+  if (!was && now) {
+    const card = $("card");
+    if (!reduceMotion) { card.classList.remove("just"); void card.offsetWidth; card.classList.add("just"); }
+    floatText("+10 XP");
+    const r0 = rankOf(doneBefore), r1 = rankOf(doneBefore + 1);
+    if (r1 !== r0) { toast(`✈️ ${r1.name}`); confetti(); }
+    else if (game.streak > 0 && game.streak % 10 === 0) toast(`🔥 ${game.streak} in a row`);
+    if (doneBefore + 1 === N) { setTimeout(showLanded, 500); return; }
+    if (game.auto) scheduleNext();
+  } else if (pending) {
+    scheduleNext();
+  }
+}
+function leaving(forward, to) {
+  if (to === state.pos) return;
+  if (forward && !complete(state.marks[ITEMS[state.pos].id])) game.streak = 0;
+}
+function moveTo(i) {
+  cancelAuto();
+  i = Math.max(0, Math.min(N - 1, i));
+  leaving(i > state.pos, i);
+  const moved = i !== state.pos;
+  state.pos = i; save(); show(moved);
+}
+const go = (d) => moveTo(state.pos + d);
+function nextTodo(group) {
+  cancelAuto();
+  for (let k = 1; k <= N; k++) {
+    const i = (state.pos + k) % N;
+    if (group && INFO[i].group !== group) continue;
+    if (!complete(state.marks[ITEMS[i].id])) { moveTo(i); return; }
+  }
+  if (countDone() === N) showLanded();
+  else if (group) toast(`${cap(group)} leg is done`);
+}
+
+// ---------- saved page drawer ----------
+let drawerOpen = false, drawerFor = null, hits = [], hitCur = -1, hitCapped = false;
+const cleanCache = {};
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const clean = (t) => t.replace(/\r\n?/g, "\n").replace(/[ \t ]{2,}/g, " ").replace(/^ +| +$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+
+function findQuote(text, quote) {
+  const q = (quote || "").trim().replace(/^[\s"'“”‘’«»…\.]+|[\s"'“”‘’«»…]+$/g, "");
+  const w = q.split(/\s+/).filter(Boolean);
+  if (!w.length) return null;
+  const tryWords = (ws) => { const m = new RegExp(ws.map(esc).join("\\s+"), "i").exec(text); return m ? [m.index, m.index + m[0].length] : null; };
+  let r = tryWords(w);
+  if (r) return { r, full: true };
+  if (w.length > 8) {
+    r = tryWords(w.slice(0, 8)) || tryWords(w.slice(-8));
+    if (r) return { r, full: false };
+  }
+  return null;
+}
+function findAll(text, term) {
+  const out = [];
+  const re = new RegExp(esc(term), "gi");
+  let m;
+  while ((m = re.exec(text)) && out.length < 400) out.push([m.index, m.index + m[0].length]);
+  hitCapped = out.length >= 400;
+  return out;
+}
+function renderRanges(text, q, hs) {
+  const pts = new Set([0, text.length]);
+  if (q) { pts.add(q[0]); pts.add(q[1]); }
+  hs.forEach(([s, e]) => { pts.add(s); pts.add(e); });
+  const cuts = [...pts].sort((a, b) => a - b);
+  const frag = document.createDocumentFragment();
+  let h = 0;
+  for (let k = 0; k < cuts.length - 1; k++) {
+    const s = cuts[k], e = cuts[k + 1];
+    if (s === e) continue;
+    const piece = text.slice(s, e);
+    const inQ = q && s >= q[0] && e <= q[1];
+    while (h < hs.length && hs[h][1] <= s) h++;
+    const inH = h < hs.length && s >= hs[h][0] && e <= hs[h][1];
+    if (!inQ && !inH) { frag.append(piece); continue; }
+    const mk = document.createElement("mark");
+    mk.className = (inQ ? "qhl" : "") + (inH ? " hit" : "");
+    if (inH) mk.dataset.h = h;
+    mk.textContent = piece;
+    frag.append(mk);
+  }
+  return frag;
+}
+function scrollToEl(el) {
+  const body = $("dBody");
+  if (!el) { body.scrollTop = 0; return; }
+  body.scrollTop = Math.max(0, el.offsetTop - body.clientHeight / 3);
+}
+function noteOpened(id) {
+  if (opened.has(id)) return;
+  opened.add(id);
+  if (!narrow()) floatText("+5 XP · source checked"); else toast("+5 XP · source checked");
+  checkBadges(false);
+  save(); updateStats();
+  const ob = $("openPage");
+  ob.classList.add("seen"); ob.querySelector(".t").textContent = "Saved page read ✓";
+}
+function renderPage(scrollTarget) {
+  const it = ITEMS[state.pos], raw = PAGES[it.id];
+  if (!raw) { setDrawer(false); return; }
+  const text = cleanCache[it.id] || (cleanCache[it.id] = clean(raw));
+  const found = findQuote(text, it.quote);
+  const term = $("find").value.trim();
+  hits = term.length >= 2 ? findAll(text, term) : [];
+  hitCur = hits.length ? 0 : -1;
+  $("dTitle").textContent = `Saved page · ${it.id} · seat ${seatOf(state.pos)}`;
+  $("qnote").textContent = found ? (found.full ? "Quote highlighted in yellow." : "Quote partly matched and highlighted (the page text differs a little).")
+    : "Quote not found as-is on this saved page (could be formatting). Try Find.";
+  $("pageText").replaceChildren(renderRanges(text, found && found.r, hits));
+  drawerFor = it.id;
+  updateHitUI();
+  if (scrollTarget === "hit" && hits.length) scrollToEl($("pageText").querySelector('mark[data-h="0"]'));
+  else scrollToEl($("pageText").querySelector("mark.qhl"));
+  noteOpened(it.id);
+}
+function updateHitUI() {
+  const term = $("find").value.trim();
+  $("hitCount").textContent = term.length < 2 ? "" : hits.length ? `${hitCur + 1}/${hits.length}${hitCapped ? "+" : ""}` : "0";
+  document.querySelectorAll("mark.hit").forEach((m) => m.classList.toggle("cur", +m.dataset.h === hitCur));
+}
+function stepHit(d) {
+  if (!hits.length) return;
+  hitCur = (hitCur + d + hits.length) % hits.length;
+  updateHitUI();
+  scrollToEl($("pageText").querySelector(`mark[data-h="${hitCur}"]`));
+}
+function setDrawer(open) {
+  const it = ITEMS[state.pos];
+  if (open && !PAGES[it.id]) { toast("No saved page for this item"); return; }
+  drawerOpen = open;
+  document.body.classList.toggle("reading", open);
+  if (open) renderPage("quote");
+  else { drawerFor = null; $("find").value = ""; $("pageText").replaceChildren(); }
+}
+
+// ---------- seat map, briefing, landing ----------
+function renderMap() {
+  const wrap = $("seats");
+  wrap.replaceChildren();
+  const rows = Math.ceil(N / 6);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < 6; c++) {
+      if (c === 3) { const a = document.createElement("span"); a.className = "aisle"; a.textContent = r + 1; wrap.append(a); }
+      const i = r * 6 + c;
+      if (i >= N) { wrap.append(document.createElement("span")); continue; }
+      const it = ITEMS[i], m = state.marks[it.id];
+      const st = complete(m) ? "cleared" : m && (m.artist || m.true || m.useful) ? "partly marked" : "not marked";
+      const b = document.createElement("button");
+      b.className = "seatb" + (st === "cleared" ? " done" : st === "partly marked" ? " part" : "") + (i === state.pos ? " cur" : "");
+      b.title = `${seatOf(i)} · ${it.id} · ${INFO[i].group} · ${st}`;
+      b.setAttribute("aria-label", b.title);
+      b.addEventListener("click", () => { closeOverlays(); moveTo(i); });
+      wrap.append(b);
+    }
+  }
+  const ch = $("chapters");
+  ch.replaceChildren();
+  for (const p of groupStats()) {
+    const b = document.createElement("button");
+    b.className = "chap";
+    const name = document.createElement("b"); name.textContent = cap(p.g);
+    const n = document.createElement("span"); n.textContent = `${p.d} / ${p.t}`;
+    const bar = document.createElement("div"); bar.className = "bar";
+    const fill = document.createElement("i"); fill.style.width = (p.t ? (p.d / p.t) * 100 : 0) + "%";
+    bar.append(fill);
+    b.append(name, n, bar);
+    b.addEventListener("click", () => { closeOverlays(); nextTodo(p.g); });
+    ch.append(b);
+  }
+  const bd = $("badges");
+  bd.replaceChildren();
+  const have = new Set(game.badges || []);
+  for (const x of badgeList()) {
+    const d = document.createElement("div");
+    d.className = "badge" + (have.has(x.id) ? "" : " locked");
+    const ico = document.createElement("span"); ico.className = "ico"; ico.textContent = x.ico;
+    const t = document.createElement("div");
+    const b = document.createElement("b"); b.textContent = x.name;
+    const s = document.createElement("small"); s.textContent = x.desc;
+    t.append(b, s); d.append(ico, t); bd.append(d);
+  }
+  // keep "you are here" in view on narrow screens
+  const cur = wrap.querySelector(".seatb.cur");
+  if (cur) { const f = wrap.parentElement; f.scrollLeft = Math.max(0, cur.offsetLeft - f.clientWidth / 2); }
+}
+function openOverlay(id) { closeOverlays(); $(id).hidden = false; const f = $(id).querySelector("button"); if (f && !isTouch) f.focus(); }
+function closeOverlays() {
+  ["mapOv", "briefOv", "landOv"].forEach((id) => { $(id).hidden = true; });
+  if (!game.briefed) { game.briefed = true; save(); }
+}
+const anyOverlay = () => ["mapOv", "briefOv", "landOv"].some((id) => !$(id).hidden);
+function openMap() { openOverlay("mapOv"); renderMap(); }
+function showLanded() {
+  $("landSub").textContent = `All ${N} items cleared. Nice flying. Send the marks file back.`;
+  $("lXp").textContent = xpOf(countDone());
+  $("lBest").textContent = game.best;
+  $("lSeen").textContent = opened.size;
+  openOverlay("landOv");
+  confetti();
+}
+
+// ---------- export / import (same file format as label.html) ----------
+function buildExport() {
+  const marks = ITEMS.map((x) => ({ id: x.id, right_artist: state.marks[x.id]?.artist ?? null,
+    true_to_page: state.marks[x.id]?.true ?? null, useful: state.marks[x.id]?.useful ?? null, marked_at: state.marks[x.id]?.at ?? null }));
+  return { sheet: SHEET, exported_at: new Date().toISOString(), items: N,
+    fully_marked: marks.filter((m) => m.right_artist && m.true_to_page && m.useful).length, marks };
+}
+function download(json) {
+  const a = document.createElement("a");
+  const u = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  a.href = u; a.download = FILE;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+async function exportMarks() {
+  const body = buildExport();
+  const json = JSON.stringify(body, null, 1);
+  let file = null;
+  try { file = new File([json], FILE, { type: "application/json" }); } catch (e) { /* old browser */ }
+  if (isTouch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      toast(`${FILE} shared (${body.fully_marked}/${N} cleared)`);
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  download(json);
+  toast(`⬇ ${FILE} saved (${body.fully_marked}/${N} cleared)`);
+}
+async function copyMarks() {
+  const json = JSON.stringify(buildExport(), null, 1);
+  try { await navigator.clipboard.writeText(json); toast("Marks copied. Paste them into a message."); }
+  catch (e) { toast("Copy failed on this device, use Send marks file"); }
+}
+async function importMarks(file) {
+  try {
+    const body = JSON.parse(await file.text());
+    const OK = { right_artist: ["yes", "no", "cannot tell"], true_to_page: ["yes", "no"], useful: ["yes", "no"] };
+    const ids = new Set(ITEMS.map((x) => x.id));
+    const next = { ...state.marks };
+    let n = 0;
+    for (const m of Array.isArray(body.marks) ? body.marks : []) {
+      if (!m || !ids.has(m.id)) continue;
+      const rec = {};
+      if (OK.right_artist.includes(m.right_artist)) rec.artist = m.right_artist;
+      if (OK.true_to_page.includes(m.true_to_page)) rec.true = m.true_to_page;
+      if (OK.useful.includes(m.useful)) rec.useful = m.useful;
+      if (!Object.keys(rec).length) continue;
+      if (typeof m.marked_at === "string") rec.at = m.marked_at;
+      next[m.id] = rec; n++;
+    }
+    if (!n) { toast("No marks found in that file"); return; }
+    if (!confirm(`Load ${n} marked items from ${file.name}? They replace the marks on those same items here.`)) return;
+    state.marks = next;
+    checkBadges(true); save(); show(); renderMap();
+    toast(`Restored ${n} items`);
+  } catch (e) { toast("That file is not a marks file"); }
+}
+
+// ---------- offline status ----------
+async function offlineStatus() {
+  const el = $("flightSub");
+  if (!("caches" in window) || !("serviceWorker" in navigator)) { el.textContent = `${N} items · 3 checks each`; return; }
+  try {
+    const hit = await caches.match("data.bin") && await caches.match("index.html");
+    if (hit && navigator.serviceWorker.controller) { el.textContent = "✓ offline ready"; el.className = "ready"; }
+    else { el.textContent = "saving for offline…"; setTimeout(offlineStatus, 2000); }
+  } catch (e) { el.textContent = `${N} items · 3 checks each`; }
+}
+
+// ---------- wiring ----------
+document.querySelectorAll("button[data-m]").forEach((b) => b.addEventListener("click", () => mark(b.dataset.m, b.dataset.v)));
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("todo").onclick = () => nextTodo();
+$("openPage").onclick = () => setDrawer(!drawerOpen);
+$("dClose").onclick = () => setDrawer(false);
+$("dBack").onclick = () => setDrawer(false);
+$("mapBtn").onclick = openMap;
+$("mapClose").onclick = closeOverlays;
+$("briefGo").onclick = closeOverlays;
+$("landClose").onclick = closeOverlays;
+[$("exportBtn"), $("exportBtn2"), $("exportBtn3")].forEach((b) => (b.onclick = exportMarks));
+$("copyBtn").onclick = copyMarks;
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importMarks(f); });
+$("auto").checked = !!game.auto;
+$("auto").addEventListener("change", () => { game.auto = $("auto").checked; save(); $("auto").blur(); });
+document.querySelectorAll(".overlay").forEach((o) => o.addEventListener("click", (e) => { if (e.target === o) closeOverlays(); }));
+$("find").addEventListener("input", () => { if (drawerOpen) renderPage("hit"); });
+$("find").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); stepHit(e.shiftKey ? -1 : 1); }
+  else if (e.key === "Escape") { e.preventDefault(); $("find").blur(); }
+});
+function applyTheme() { if (game.theme) document.documentElement.dataset.theme = game.theme; else delete document.documentElement.dataset.theme; }
+$("themeBtn").onclick = () => {
+  const darkNow = game.theme ? game.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  game.theme = darkNow ? "light" : "dark";
+  applyTheme(); save();
+};
+const KEYS = { "1": ["artist", "yes"], "2": ["artist", "no"], "3": ["artist", "cannot tell"], "4": ["true", "yes"], "5": ["true", "no"], "6": ["useful", "yes"], "7": ["useful", "no"] };
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target && e.target.matches && e.target.matches('input[type="search"], input[type="text"], textarea')) return;
+  const k = e.key.toLowerCase();
+  if (anyOverlay()) {
+    if (k === "escape" || (k === "m" && !$("mapOv").hidden)) { e.preventDefault(); closeOverlays(); }
+    return;
+  }
+  if (KEYS[k]) mark(...KEYS[k]);
+  else if (k === "arrowright" || k === "enter") go(1);
+  else if (k === "arrowleft") go(-1);
+  else if (k === "u") nextTodo();
+  else if (k === "o") setDrawer(!drawerOpen);
+  else if (k === "l") $("live").click();
+  else if (k === "m") openMap();
+  else if (k === "?") openOverlay("briefOv");
+  else if ((k === "f" || k === "/") && drawerOpen) $("find").focus();
+  else if (k === "escape" && drawerOpen) setDrawer(false);
+  else return;
+  e.preventDefault();
+});
+const setTop = () => document.documentElement.style.setProperty("--toph", $("top").offsetHeight + "px");
+if (window.ResizeObserver) new ResizeObserver(setTop).observe($("top"));
+setTop();
+
+applyTheme();
+buildTicks();
+$("briefN").textContent = N;
+$("briefFile").textContent = FILE;
+if (game.badges === null) checkBadges(true);
+show();
+offlineStatus();
+if (!game.briefed && !Object.keys(state.marks).length) openOverlay("briefOv");
+window.__lb = { get state() { return state; }, countDone, findQuote, clean, ITEMS, PAGES, buildExport };
+}
+
+boot();
+</script>
+</body>
+</html>
