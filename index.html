@@ -118,6 +118,23 @@ blockquote { margin: 0; padding: 10px 14px; background: var(--soft); border-left
 .src .btn.read { background: var(--soft); font-weight: 650; padding: 9px 14px; }
 .src .btn.read.seen { border-color: var(--ok); color: var(--ok); }
 .src a { font-size: 13px; }
+.take { margin-top: 16px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--soft); font-size: 14.5px; line-height: 1.45; }
+.take[hidden] { display: none; }
+.take.blind { border-style: dashed; color: var(--mute); }
+.take.low { border-color: var(--accent); }
+.take .who-c { font-weight: 750; }
+.take .picks { font-weight: 650; }
+.take .conf { display: inline-block; font: 700 10.5px ui-monospace, "SF Mono", Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); margin-left: 6px; vertical-align: 1px; }
+.take .conf.low { border-color: var(--accent); color: var(--accent); }
+.take .why { margin-top: 4px; }
+.take .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.take .flags span { font-size: 12px; border: 1px dashed var(--mute); border-radius: 999px; padding: 0 8px; color: var(--mute); }
+.note { display: block; width: 100%; font: inherit; font-size: 16px; min-height: 46px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); resize: vertical; }
+.opt.sugg { border-style: dashed; border-color: var(--ink); }
+.opt.sugg[aria-pressed="true"] { border-style: solid; border-color: var(--accent); }
+.agree { width: 100%; border: 0; border-radius: 12px; padding: 12px; font-size: 16px; font-weight: 750; background: var(--ink); color: var(--bg); cursor: pointer; }
+.agree[hidden] { display: none; }
+.agree kbd { background: transparent; color: inherit; border-color: currentColor; }
 .stamp { position: absolute; right: 18px; top: 16px; transform: rotate(-11deg); border: 3px solid var(--ok); color: var(--ok); font: 800 15px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .16em; padding: 3px 10px; border-radius: 8px; opacity: 0; pointer-events: none; }
 .pass.cleared .stamp { opacity: .9; }
 .pass.just .stamp { animation: stamp .45s cubic-bezier(.2, 1.6, .4, 1); }
@@ -187,7 +204,10 @@ mark.hit.cur { outline: 2px solid var(--accent); }
   .q { grid-template-columns: 78px 1fr; gap: 8px; }
   .q-t { font-size: 13px; line-height: 1.2; }
   .q-t small { display: none; }
-  .opt { padding: 12px 4px; font-size: 15px; border-radius: 11px; }
+  .opt { padding: 10px 4px; font-size: 15px; border-radius: 11px; }
+  .agree { padding: 10px; font-size: 15.5px; }
+  .take { margin-top: 12px; font-size: 14px; }
+  .banner { font-size: 13px; padding: 8px 12px; }
   .navrow { padding: 12px 12px 14px; }
   .navrow .btn { padding: 10px 14px; font-size: 15px; }
 }
@@ -308,6 +328,7 @@ mark.hit.cur { outline: 2px solid var(--accent); }
         <p class="ident" id="ident"></p>
         <div class="lbl">Claim</div>
         <p class="claim" id="claim"></p>
+        <div class="take" id="take" aria-live="polite"></div>
         <div class="lbl">Quote from the page</div>
         <blockquote id="quote"></blockquote>
         <div class="src">
@@ -315,10 +336,13 @@ mark.hit.cur { outline: 2px solid var(--accent); }
           <button class="btn read" id="openPage"><kbd>O</kbd><span class="t">Open saved page</span></button>
           <a id="live" target="_blank" rel="noopener noreferrer"><kbd>L</kbd>Live URL (needs internet)</a>
         </div>
+        <label class="lbl" for="note" style="display:block">Your note for Tom (optional)</label>
+        <textarea class="note" id="note" rows="2" placeholder="Why you changed it, or anything Tom should know"></textarea>
         <div class="stamp" aria-hidden="true">CLEARED</div>
       </div>
       <div class="perf" aria-hidden="true"></div>
       <div class="stub">
+        <button class="agree" id="agree"><kbd>A</kbd>✓ Agree with Claude</button>
         <div class="q" role="group" aria-label="Right artist">
           <div class="q-t">Right artist?<small id="q1hint"></small></div>
           <div class="opts">
@@ -379,27 +403,29 @@ mark.hit.cur { outline: 2px solid var(--accent); }
     <div class="badges" id="badges"></div>
     <h3>Marks file</h3>
     <div class="row-actions">
-      <button class="btn primary" id="exportBtn2">⬆ Send marks file</button>
+      <button class="btn primary" id="exportBtn2">⬆ Send marks + review</button>
       <button class="btn" id="copyBtn">Copy marks as text</button>
+      <button class="btn" id="copyBtn2">Copy review as text</button>
       <button class="btn" id="importBtn">Restore from a marks file</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
-    <p class="row-actions"><small>Answers save on this phone as you go. "Send marks file" opens the share menu (WhatsApp, Mail, Save to Files). If that fails, "Copy marks as text" and paste it into a message.</small></p>
+    <p class="row-actions"><small>Answers save on this phone as you go. "Send" opens the share menu (WhatsApp, Mail, Save to Files) with two files: the marks in Tom's format, and the review (Claude's picks, your changes, your notes). If sharing fails, copy each as text and paste it into a message.</small></p>
   </div>
 </div>
 
 <div class="overlay" id="briefOv" hidden>
   <div class="panel brief" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
     <h2 id="briefTitle">Pre-flight briefing</h2>
-    <p><b id="briefN">204</b> news items, three checks each. Clear them all to land.</p>
+    <p><b id="briefN">204</b> news items, three checks each. Claude already read every saved page and pre-filled its answers: you check them. Clear them all to land.</p>
     <ol>
-      <li><b>Right artist?</b> For scope items (market or scene) it means: is this news about that scope. Yes / No / Can't tell.</li>
-      <li><b>True to the page?</b> Does the saved page actually say what the claim says.</li>
-      <li><b>Useful to a manager this week?</b></li>
+      <li><b>Right artist?</b> For scope items (market or scene) it means: is this news about that scope.</li>
+      <li><b>True to the page?</b> Does the saved page back every fact in the claim.</li>
+      <li><b>Useful to a manager this week?</b> <span id="briefWeek"></span></li>
     </ol>
-    <p>When in doubt, open the saved page. The quote is highlighted for you, and each page you read earns <b>+5 XP</b>. Last round went about 7 seconds per item, slower is fine.</p>
-    <p>XP comes only from clearing items and reading pages, never from which answer you pick or your speed.</p>
-    <p>Answers save as you go. When you land, tap <b>Send marks</b> and send <span class="mono" id="briefFile">the marks file</span> back.</p>
+    <p>Claude's picks have a <b>dashed outline</b>, with its reason and how sure it is. Tap <b>✓ Agree</b> if they're right, or tap a different answer to override. Use the note box whenever you disagree or have context for Tom.</p>
+    <p><b>Blind checks 🙈</b>: on <span id="briefBlind">20</span> items you answer first and see Claude's pick after. That tells Tom how often you two agree independently.</p>
+    <p>When Claude is unsure the card has an orange border: those are worth opening the saved page for (+5 XP each). The seat map has a leg with just those.</p>
+    <p>XP never depends on agreeing or disagreeing, or on speed. When you land, tap <b>Send marks</b>: it sends <span class="mono" id="briefFile">the marks file</span> plus a review file with Claude's picks and your notes.</p>
     <div class="row-actions"><button class="btn primary big" id="briefGo">Board the flight</button></div>
   </div>
 </div>
@@ -415,7 +441,7 @@ mark.hit.cur { outline: 2px solid var(--accent); }
       <div class="stat"><b id="lSeen">0</b><small>pages read</small></div>
     </div>
     <div class="row-actions" style="justify-content:center">
-      <button class="btn primary big" id="exportBtn3">⬆ Send marks file</button>
+      <button class="btn primary big" id="exportBtn3">⬆ Send marks + review</button>
       <button class="btn big" id="landClose">Back to the cabin</button>
     </div>
   </div>
@@ -431,6 +457,14 @@ const isStandalone = () => window.navigator.standalone === true || matchMedia("(
 const isTouch = matchMedia("(hover: none)").matches;
 
 if ("serviceWorker" in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  // a new version was installed while online: reload once to use it (answers are kept)
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    location.reload();
+  });
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* optional */ }
@@ -490,15 +524,37 @@ if (isTouch && !isStandalone()) $("installBanner").hidden = false;
 // Same storage slot and shape as label.html.
 let state = { pos: 0, marks: {} };
 try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.marks) state = s; } catch (e) { /* no storage */ }
-let game = { opened: [], streak: 0, best: 0, auto: true, badges: null, theme: null, briefed: false };
+let game = { opened: [], streak: 0, best: 0, auto: true, badges: null, theme: null, briefed: false, notes: {}, blindFirst: {}, revealed: [] };
 try { const g = JSON.parse(localStorage.getItem(GAME) || "null"); if (g) game = { ...game, ...g }; } catch (e) { /* no storage */ }
 const opened = new Set(game.opened);
+const revealed = new Set(game.revealed);
+// Claude's pre-filled picks and the blind sample
+const SUG = DATA.suggest || {};
+const BLIND = new Set(DATA.blind || []);
+const FIELD = { artist: "right_artist", true: "true_to_page", useful: "useful" };
+const isHidden = (id) => BLIND.has(id) && !revealed.has(id) && !complete(state.marks[id]);
+// Items answered before Claude's picks reached this phone were answered blind: keep them as such.
+if (Object.keys(SUG).length && !game.sugSeen) {
+  for (const it of ITEMS) {
+    const m = state.marks[it.id];
+    if (complete(m) && !game.blindFirst[it.id]) {
+      game.blindFirst[it.id] = { artist: m.artist, true: m.true, useful: m.useful, at: m.at, before_picks: true };
+      revealed.add(it.id);
+    }
+  }
+  game.sugSeen = true;
+}
+const FLAG_LABEL = { past: "already over", "name-collision": "name collision", "adds-detail": "adds a detail", "merged-entries": "merged entries",
+  "identity-leak": "identity leak", "wrong-scope": "wrong scope", "quote-not-on-page": "quote not on page" };
+const flagLabel = (f) => (f.startsWith("repeat:") ? "repeat of " + f.slice(7) : FLAG_LABEL[f] || f);
+let noteTimer = 0;
 
 function save() {
   let ok = true;
   try {
     localStorage.setItem(STORE, JSON.stringify(state));
     game.opened = [...opened];
+    game.revealed = [...revealed];
     localStorage.setItem(GAME, JSON.stringify(game));
   } catch (e) { ok = false; }
   $("saved").textContent = ok ? "Saved on this device." : "This browser will not keep the marks: send them before closing.";
@@ -640,7 +696,16 @@ function show(anim) {
   ob.classList.toggle("seen", opened.has(it.id));
   ob.querySelector(".t").textContent = !hasPage ? "No saved page" : opened.has(it.id) ? "Saved page read ✓" : "Open saved page +5";
   $("live").href = it.url;
-  document.querySelectorAll("button[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(m[b.dataset.m] === b.dataset.v)));
+  const s = SUG[it.id], hidden = isHidden(it.id);
+  document.querySelectorAll("button[data-m]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(m[b.dataset.m] === b.dataset.v));
+    b.classList.toggle("sugg", !!s && !hidden && s[FIELD[b.dataset.m]] === b.dataset.v);
+  });
+  renderTake(it, s, hidden);
+  const ag = $("agree");
+  ag.hidden = !s || hidden || complete(m);
+  ag.lastChild.textContent = m.artist || m.true || m.useful ? "✓ Agree on the rest" : "✓ Agree with Claude";
+  if (document.activeElement !== $("note")) $("note").value = game.notes[it.id] || "";
   const card = $("card");
   card.classList.toggle("cleared", complete(m));
   if (anim) {
@@ -655,20 +720,52 @@ function show(anim) {
   }
 }
 
+function renderTake(it, s, hidden) {
+  const box = $("take");
+  box.replaceChildren();
+  box.classList.toggle("blind", !!s && hidden);
+  box.classList.toggle("low", !!s && !hidden && s.confidence === "low");
+  if (!s) { box.hidden = true; return; }
+  box.hidden = false;
+  if (hidden) { box.textContent = "🙈 Blind check: answer first. Claude's pick shows up once all three are in."; return; }
+  const head = document.createElement("div");
+  const who = document.createElement("span"); who.className = "who-c"; who.textContent = "Claude: ";
+  const picks = document.createElement("span"); picks.className = "picks";
+  picks.textContent = `artist ${s.right_artist} · true ${s.true_to_page} · useful ${s.useful}`;
+  const conf = document.createElement("span"); conf.className = "conf " + s.confidence;
+  conf.textContent = s.confidence === "low" ? "unsure" : s.confidence === "medium" ? "fairly sure" : "sure";
+  head.append(who, picks, conf);
+  const why = document.createElement("div"); why.className = "why"; why.textContent = s.why || "";
+  box.append(head, why);
+  if (s.flags && s.flags.length) {
+    const f = document.createElement("div"); f.className = "flags";
+    s.flags.forEach((x) => { const sp = document.createElement("span"); sp.textContent = flagLabel(x); f.append(sp); });
+    box.append(f);
+  }
+}
+
 // ---------- marking + navigation ----------
 let pending = 0;
 const cancelAuto = () => { clearTimeout(pending); pending = 0; };
 function scheduleNext() { cancelAuto(); pending = setTimeout(() => { pending = 0; nextTodo(); }, 700); }
 
-function mark(k, v) {
+function setMarks(vals) {
   const id = ITEMS[state.pos].id;
   const was = complete(state.marks[id]);
+  const hiddenBefore = isHidden(id);
   const doneBefore = countDone();
-  state.marks[id] = { ...(state.marks[id] || {}), [k]: v, at: new Date().toISOString() };
+  state.marks[id] = { ...(state.marks[id] || {}), ...vals, at: new Date().toISOString() };
   const now = complete(state.marks[id]);
+  let blindReveal = false;
   if (!was && now) {
     game.streak++;
     if (game.streak > game.best) game.best = game.streak;
+    if (hiddenBefore) {
+      const m = state.marks[id];
+      game.blindFirst[id] = { artist: m.artist, true: m.true, useful: m.useful, at: m.at };
+      revealed.add(id);
+      blindReveal = true;
+    }
   }
   checkBadges(false);
   save(); show();
@@ -679,11 +776,26 @@ function mark(k, v) {
     const r0 = rankOf(doneBefore), r1 = rankOf(doneBefore + 1);
     if (r1 !== r0) { toast(`✈️ ${r1.name}`); confetti(); }
     else if (game.streak > 0 && game.streak % 10 === 0) toast(`🔥 ${game.streak} in a row`);
+    if (blindReveal) {
+      const s = SUG[id], m = state.marks[id];
+      const same = s ? ["artist", "true", "useful"].filter((k) => s[FIELD[k]] === m[k]).length : 0;
+      toast(`🙈 Blind check: you and Claude match on ${same}/3. Change anything if you want, then Next.`);
+      if (doneBefore + 1 === N) setTimeout(showLanded, 1500);
+      return; // stay on the card so the comparison can be read
+    }
     if (doneBefore + 1 === N) { setTimeout(showLanded, 500); return; }
     if (game.auto) scheduleNext();
   } else if (pending) {
     scheduleNext();
   }
+}
+const mark = (k, v) => setMarks({ [k]: v });
+function agree() {
+  const it = ITEMS[state.pos], s = SUG[it.id];
+  if (!s || isHidden(it.id)) return;
+  const m = state.marks[it.id] || {};
+  const todo = ["artist", "true", "useful"].filter((k) => !m[k]);
+  if (todo.length) setMarks(Object.fromEntries(todo.map((k) => [k, s[FIELD[k]]])));
 }
 function leaving(forward, to) {
   if (to === state.pos) return;
@@ -697,15 +809,26 @@ function moveTo(i) {
   state.pos = i; save(); show(moved);
 }
 const go = (d) => moveTo(state.pos + d);
-function nextTodo(group) {
+function nextTodo(leg) {
   cancelAuto();
   for (let k = 1; k <= N; k++) {
     const i = (state.pos + k) % N;
-    if (group && INFO[i].group !== group) continue;
+    if (leg && !leg.test(i)) continue;
     if (!complete(state.marks[ITEMS[i].id])) { moveTo(i); return; }
   }
   if (countDone() === N) showLanded();
-  else if (group) toast(`${cap(group)} leg is done`);
+  else if (leg) toast(`${leg.label} leg is done`);
+}
+// seat-map legs: one per client, plus Claude-unsure and blind checks
+function legs() {
+  const L = GROUPS.map((g) => ({ label: cap(g), test: (i) => INFO[i].group === g }));
+  if (Object.keys(SUG).length) L.push({ label: "Claude unsure", test: (i) => SUG[ITEMS[i].id]?.confidence === "low" });
+  if (BLIND.size) L.push({ label: "Blind checks 🙈", test: (i) => BLIND.has(ITEMS[i].id) });
+  return L.map((l) => {
+    let t = 0, d = 0;
+    ITEMS.forEach((it, i) => { if (l.test(i)) { t++; if (complete(state.marks[it.id])) d++; } });
+    return { ...l, t, d };
+  }).filter((l) => l.t > 0);
 }
 
 // ---------- saved page drawer ----------
@@ -832,16 +955,16 @@ function renderMap() {
   }
   const ch = $("chapters");
   ch.replaceChildren();
-  for (const p of groupStats()) {
+  for (const p of legs()) {
     const b = document.createElement("button");
     b.className = "chap";
-    const name = document.createElement("b"); name.textContent = cap(p.g);
+    const name = document.createElement("b"); name.textContent = p.label;
     const n = document.createElement("span"); n.textContent = `${p.d} / ${p.t}`;
     const bar = document.createElement("div"); bar.className = "bar";
     const fill = document.createElement("i"); fill.style.width = (p.t ? (p.d / p.t) * 100 : 0) + "%";
     bar.append(fill);
     b.append(name, n, bar);
-    b.addEventListener("click", () => { closeOverlays(); nextTodo(p.g); });
+    b.addEventListener("click", () => { closeOverlays(); nextTodo(p); });
     ch.append(b);
   }
   const bd = $("badges");
@@ -883,35 +1006,71 @@ function buildExport() {
   return { sheet: SHEET, exported_at: new Date().toISOString(), items: N,
     fully_marked: marks.filter((m) => m.right_artist && m.true_to_page && m.useful).length, marks };
 }
-function download(json) {
+const REVIEW_FILE = FILE.replace(/marks\.json$/, "review.json") === FILE ? "labels-review.json" : FILE.replace(/marks\.json$/, "review.json");
+// Companion file: Claude's picks, Kevin's final answers, what changed, blind-check answers, notes.
+function buildReview() {
+  const rows = ITEMS.map((x) => {
+    const s = SUG[x.id] || null, m = state.marks[x.id] || {};
+    const kevin = { right_artist: m.artist ?? null, true_to_page: m.true ?? null, useful: m.useful ?? null, marked_at: m.at ?? null };
+    const rec = { id: x.id, claude: s, kevin, changed: s ? ["right_artist", "true_to_page", "useful"].filter((f) => kevin[f] && kevin[f] !== s[f]) : [], blind_check: BLIND.has(x.id) };
+    const b = game.blindFirst[x.id];
+    if (b) rec.kevin_blind_answer = { right_artist: b.artist, true_to_page: b.true, useful: b.useful, at: b.at, ...(b.before_picks ? { before_claude_picks_loaded: true } : {}) };
+    if (game.notes[x.id]) rec.kevin_note = game.notes[x.id];
+    return rec;
+  });
+  const done = rows.filter((r) => r.kevin.right_artist && r.kevin.true_to_page && r.kevin.useful);
+  const blind = rows.filter((r) => r.kevin_blind_answer && r.claude);
+  const agreeOn = (f) => (blind.length ? `${blind.filter((r) => r.kevin_blind_answer[f] === r.claude[f]).length}/${blind.length}` : null);
+  return {
+    sheet: SHEET, companion_of: FILE, exported_at: new Date().toISOString(),
+    method: DATA.method || null, week_assumed: DATA.week || null,
+    summary: {
+      items: N, reviewed: done.length,
+      kevin_changed_claude: done.filter((r) => r.changed.length).length,
+      changes_by_question: Object.fromEntries(["right_artist", "true_to_page", "useful"].map((f) => [f, done.filter((r) => r.changed.includes(f)).length])),
+      notes: rows.filter((r) => r.kevin_note).length,
+      blind_checks_done: blind.length,
+      blind_agreement_with_claude: { right_artist: agreeOn("right_artist"), true_to_page: agreeOn("true_to_page"), useful: agreeOn("useful") },
+    },
+    items: rows,
+  };
+}
+function download(json, name) {
   const a = document.createElement("a");
   const u = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-  a.href = u; a.download = FILE;
+  a.href = u; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 5000);
 }
 async function exportMarks() {
   const body = buildExport();
   const json = JSON.stringify(body, null, 1);
-  let file = null;
-  try { file = new File([json], FILE, { type: "application/json" }); } catch (e) { /* old browser */ }
-  if (isTouch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      toast(`${FILE} shared (${body.fully_marked}/${N} cleared)`);
-      return;
-    } catch (e) {
-      if (e && e.name === "AbortError") return;
+  const rjson = JSON.stringify(buildReview(), null, 1);
+  let files = null;
+  try { files = [new File([json], FILE, { type: "application/json" }), new File([rjson], REVIEW_FILE, { type: "application/json" })]; } catch (e) { /* old browser */ }
+  if (isTouch && files && navigator.canShare) {
+    for (const set of [files, files.slice(0, 1)]) {
+      if (!navigator.canShare({ files: set })) continue;
+      try {
+        await navigator.share({ files: set });
+        toast(set.length === 2 ? `Shared both files (${body.fully_marked}/${N} cleared)` : `${FILE} shared. Use "Copy review as text" for the review.`);
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        break;
+      }
     }
   }
-  download(json);
-  toast(`⬇ ${FILE} saved (${body.fully_marked}/${N} cleared)`);
+  download(json, FILE);
+  setTimeout(() => download(rjson, REVIEW_FILE), 400);
+  toast(`⬇ ${FILE} + ${REVIEW_FILE} saved (${body.fully_marked}/${N} cleared)`);
 }
-async function copyMarks() {
-  const json = JSON.stringify(buildExport(), null, 1);
-  try { await navigator.clipboard.writeText(json); toast("Marks copied. Paste them into a message."); }
-  catch (e) { toast("Copy failed on this device, use Send marks file"); }
+async function copyText(obj, what) {
+  try { await navigator.clipboard.writeText(JSON.stringify(obj, null, 1)); toast(`${what} copied. Paste it into a message.`); }
+  catch (e) { toast("Copy failed on this device, use Send"); }
 }
+const copyMarks = () => copyText(buildExport(), "Marks");
+const copyReview = () => copyText(buildReview(), "Review");
 async function importMarks(file) {
   try {
     const body = JSON.parse(await file.text());
@@ -962,6 +1121,15 @@ $("briefGo").onclick = closeOverlays;
 $("landClose").onclick = closeOverlays;
 [$("exportBtn"), $("exportBtn2"), $("exportBtn3")].forEach((b) => (b.onclick = exportMarks));
 $("copyBtn").onclick = copyMarks;
+$("copyBtn2").onclick = copyReview;
+$("agree").onclick = agree;
+$("note").addEventListener("focus", cancelAuto);
+$("note").addEventListener("input", () => {
+  const id = ITEMS[state.pos].id, v = $("note").value;
+  if (v.trim()) game.notes[id] = v; else delete game.notes[id];
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(save, 400);
+});
 $("importBtn").onclick = () => $("importFile").click();
 $("importFile").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importMarks(f); });
 $("auto").checked = !!game.auto;
@@ -988,6 +1156,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (KEYS[k]) mark(...KEYS[k]);
+  else if (k === "a") agree();
   else if (k === "arrowright" || k === "enter") go(1);
   else if (k === "arrowleft") go(-1);
   else if (k === "u") nextTodo();
@@ -1008,11 +1177,13 @@ applyTheme();
 buildTicks();
 $("briefN").textContent = N;
 $("briefFile").textContent = FILE;
+$("briefWeek").textContent = DATA.week ? `This week = ${DATA.week}.` : "";
+$("briefBlind").textContent = BLIND.size;
 if (game.badges === null) checkBadges(true);
 show();
 offlineStatus();
 if (!game.briefed && !Object.keys(state.marks).length) openOverlay("briefOv");
-window.__lb = { get state() { return state; }, countDone, findQuote, clean, ITEMS, PAGES, buildExport };
+window.__lb = { get state() { return state; }, get game() { return game; }, countDone, findQuote, clean, ITEMS, PAGES, SUG, BLIND, buildExport, buildReview };
 }
 
 boot();
